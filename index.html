@@ -2,9 +2,17 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="description" content="Breath Garden — a 60-second breathing reset. Box, Calm, and Sleep breathing patterns with a gentle animated guide." />
+  <meta name="theme-color" content="#131a3e" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Breath Garden" />
   <title>Breath Garden — a 60-second breathing reset</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -60,6 +68,7 @@
       <div class="actions">
         <button type="button" class="btn primary" id="start-pause">Start</button>
         <button type="button" class="btn" id="reset">Reset</button>
+        <button type="button" class="btn install-btn" id="install-btn" hidden>Install app</button>
         <label class="toggle">
           <input type="checkbox" id="tone-toggle" checked />
           <span>Soft tones</span>
@@ -91,6 +100,7 @@
 
     <footer class="footer">
       <p>Breath Garden is a small, original open-source project. Breathe in, breathe out, begin again. 🌿</p>
+      <p><a class="privacy-link" href="privacy.html">Privacy Policy</a></p>
     </footer>
   </main>
 

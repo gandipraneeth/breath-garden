@@ -238,3 +238,47 @@
   renderStats();
   resetSession();
 })();
+
+/* ---------- PWA: offline support + install prompt ---------- */
+(function () {
+  'use strict';
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () { /* offline support is progressive enhancement */ });
+    });
+  }
+
+  var installBtn = document.getElementById('install-btn');
+  if (!installBtn) return;
+
+  var deferredPrompt = null;
+  var installed = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+  function refreshInstallButton() {
+    installBtn.hidden = installed || !deferredPrompt;
+  }
+
+  window.addEventListener('beforeinstallprompt', function (event) {
+    event.preventDefault();
+    deferredPrompt = event;
+    refreshInstallButton();
+  });
+
+  installBtn.addEventListener('click', function () {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function () {
+      deferredPrompt = null;
+      refreshInstallButton();
+    });
+  });
+
+  window.addEventListener('appinstalled', function () {
+    installed = true;
+    deferredPrompt = null;
+    refreshInstallButton();
+  });
+
+  refreshInstallButton();
+})();

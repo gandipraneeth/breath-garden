@@ -44,6 +44,20 @@ Breath Garden is a pure static site with zero dependencies:
 
 That's it — it works offline, straight from the file. You can also drop the folder on any static host (GitHub Pages, Netlify, a plain web server) to share it.
 
+## 📲 Install as an app (PWA)
+
+Breath Garden is a Progressive Web App. When it's served over HTTPS (for example from GitHub Pages):
+
+- **Android / Chrome:** tap **Install app** in the session card (or the browser's install prompt) to add it to your home screen. It opens full-screen and works offline.
+- **iPhone / Safari:** tap Share → **Add to Home Screen**.
+- A service worker (`sw.js`) caches the app shell, so after the first visit the app loads instantly with no connection.
+
+### Google Play (Trusted Web Activity)
+
+The PWA is packaged for Google Play as a Trusted Web Activity (TWA). Store copy, icons, a feature graphic, and screenshots live in [`store/`](./store/listing.md). In short: deploy to GitHub Pages, generate the Android package with Bubblewrap or PWABuilder, publish `assetlinks.json` for Digital Asset Links, and submit with the listing in `store/listing.md`.
+
+Privacy: see [privacy.html](./privacy.html) — no accounts, no tracking; stats stay on your device.
+
 ## 🧠 How it works
 
 The code is split so the breathing math can be tested on its own:
@@ -53,6 +67,9 @@ The code is split so the breathing math can be tested on its own:
 | `core.js` | Pure logic: patterns, phase-at-time calculation, circle scaling, session progress, and streak helpers. Runs in the browser and in Node. |
 | `app.js` | Browser UI: animation loop, controls, WebAudio tones, and `localStorage` stats. |
 | `index.html` + `styles.css` | The page and its dark, glassy garden styling. System fonts only — no CDNs, no web fonts. |
+| `manifest.webmanifest` + `sw.js` + `icons/` | PWA install metadata, offline service worker, and app icons. |
+| `privacy.html` | Privacy policy page (also used as the Play Store privacy URL). |
+| `store/` | Google Play listing copy, feature graphic, store icon, and screenshots. |
 | `test/core.test.js` | Unit tests for the core logic, using Node's built-in test runner. |
 
 Each frame, the UI asks `core.phaseAt(pattern, elapsedSeconds)` which phase you're in, how long is left in it, and how large the circle should be. Inhale eases the circle open, exhale eases it closed, and holds keep it steady. When a session finishes, your streak is updated in `localStorage` — nothing ever leaves your device.
@@ -63,9 +80,9 @@ Each frame, the UI asks `core.phaseAt(pattern, elapsedSeconds)` which phase you'
 node --test
 ```
 
-## 📸 Screenshot
+## 📸 Screenshots
 
-> _Screenshot placeholder: add a screenshot of the app here (for example `assets/screenshot.png`) once you deploy it, then replace this note with the image._
+Phone screenshots of the app are in [`store/screenshots/`](./store/screenshots/).
 
 ## 🛠️ Built with
 

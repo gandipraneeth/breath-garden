@@ -1,0 +1,68 @@
+{
+  "background_color": "#070b1f",
+  "categories": [
+    "health",
+    "lifestyle"
+  ],
+  "description": "A calm 60-second breathing reset with Box, Calm, and Sleep patterns, gentle tones, and private on-device streaks.",
+  "dir": "ltr",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "icons/icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "icons/icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "icons/icon-maskable-512.png",
+      "type": "image/png"
+    }
+  ],
+  "id": ".",
+  "lang": "en",
+  "name": "Breath Garden — 60-Second Breathing Reset",
+  "orientation": "portrait",
+  "scope": ".",
+  "short_name": "Breath Garden",
+  "start_url": ".",
+  "theme_color": "#131a3e",
+  "screenshots": [
+    {
+      "src": "store/screenshots/01-home.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Breath Garden home — pick a pattern and press start"
+    },
+    {
+      "src": "store/screenshots/02-breathing.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Guided breathing circle during a session"
+    },
+    {
+      "src": "store/screenshots/03-patterns-stats.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Sleep pattern and your session streaks"
+    },
+    {
+      "src": "store/screenshots/04-session.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "A longer Calm session in progress"
+    }
+  ]
+}
