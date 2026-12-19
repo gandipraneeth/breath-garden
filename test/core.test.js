@@ -76,8 +76,9 @@ describe('phaseAt', () => {
     const hold = core.phaseAt(box, 6).scale;
     const lateExhale = core.phaseAt(box, 11.5).scale;
     assert.ok(lateInhale > early, 'inhale should expand');
-    assert.equal(hold, lateInhale > 1 ? hold : hold); // hold keeps a steady scale
-    assert.ok(hold >= lateInhale - 0.001, 'hold after inhale stays expanded');
+    // Hold after an inhale keeps the fully expanded scale (end of inhale).
+    assert.equal(hold, core.phaseAt(box, 4).scale);
+    assert.ok(hold > lateInhale, 'hold is at least as expanded as late inhale');
     assert.ok(lateExhale < hold, 'exhale should contract');
   });
 
@@ -157,6 +158,21 @@ describe('streaks', () => {
     assert.equal(core.currentStreakFor(s, day(2026, 12, 18)), 1);
     assert.equal(core.currentStreakFor(s, day(2026, 12, 19)), 1);
     assert.equal(core.currentStreakFor(s, day(2026, 12, 21)), 0);
+  });
+
+  it('normalizeStats keeps large counts and rejects junk', () => {
+    const s = core.normalizeStats({
+      completedSessions: 3000000000,
+      currentStreak: '7',
+      longestStreak: -4,
+      lastDate: 42
+    });
+    assert.equal(s.completedSessions, 3000000000);
+    assert.equal(s.currentStreak, 7);
+    assert.equal(s.longestStreak, 0);
+    assert.equal(s.lastDate, null);
+    assert.deepEqual(core.normalizeStats(null), core.emptyStats());
+    assert.deepEqual(core.normalizeStats('nope'), core.emptyStats());
   });
 
   it('does not mutate the input stats', () => {

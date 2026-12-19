@@ -1,7 +1,7 @@
 # Google Play listing prep — Breath Garden
 
 > Prepared for a Trusted Web Activity (TWA) release of the Breath Garden PWA.
-> Replace `<PAGES_URL>` with the live GitHub Pages URL once Pages is enabled.
+> Live at https://gandipraneeth.github.io/breath-garden/ (GitHub Pages).
 
 ## App title (≤30 chars)
 
@@ -62,12 +62,12 @@ Whether you need a reset between meetings, a calmer commute, or an easier slide 
 
 ## Privacy policy URL
 
-`<PAGES_URL>/privacy.html`
+`https://gandipraneeth.github.io/breath-garden/privacy.html`
 
 ## TWA packaging notes
 
 1. Deploy the PWA to GitHub Pages (HTTPS) and confirm the manifest + service worker pass Chrome's installability checks.
-2. Generate the Android package with Bubblewrap (`bubblewrap init --manifest <PAGES_URL>/manifest.webmanifest`) or PWABuilder.
+2. Generate the Android package with Bubblewrap (`bubblewrap init --manifest https://gandipraneeth.github.io/breath-garden/manifest.webmanifest`) or PWABuilder.
 3. Publish the generated `assetlinks.json` at `https://<host>/.well-known/assetlinks.json` with the release signing key fingerprint (Digital Asset Links) so the TWA opens without a browser bar.
 4. Assets in this folder: `icon-512.png` (store icon), `feature-graphic.png` (1024×500), `screenshots/` (phone screenshots).
 5. A Google Play developer account ($25 one-time) is required to submit.

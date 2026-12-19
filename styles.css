@@ -7,6 +7,7 @@
      @supports not (aspect-ratio) block near the end). */
 
 :root {
+  color-scheme: dark;
   --ink: #eef2ff;
   --muted: #a5b4d4;
   --accent: #22d3ee;
@@ -54,7 +55,9 @@ img, svg { max-width: 100%; }
 .garden {
   max-width: 760px;
   margin: 0 auto;
-  /* Safe-area aware padding for notched phones (viewport-fit=cover). */
+  /* Plain padding first for engines without env(), then safe-area
+     aware padding for notched phones (viewport-fit=cover). */
+  padding: 32px 18px 48px;
   padding-top: calc(32px + env(safe-area-inset-top, 0px));
   padding-right: calc(18px + env(safe-area-inset-right, 0px));
   padding-bottom: calc(48px + env(safe-area-inset-bottom, 0px));
@@ -130,6 +133,11 @@ img, svg { max-width: 100%; }
 /* Breathing stage */
 .stage {
   position: relative;
+  /* Fixed size + max-width first, for engines without min(). */
+  width: 320px;
+  max-width: 78vw;
+  height: 320px;
+  max-height: 78vw;
   width: min(320px, 78vw);
   height: min(320px, 78vw); /* fallback where aspect-ratio is unsupported */
   aspect-ratio: 1 / 1;
@@ -138,7 +146,12 @@ img, svg { max-width: 100%; }
      the stage box, which a content-sized grid track does not guarantee. */
   display: flex; align-items: center; justify-content: center;
 }
-.ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring {
+  position: absolute;
+  top: 0; right: 0; bottom: 0; left: 0; /* fallback where inset is unsupported */
+  inset: 0;
+  width: 100%; height: 100%; transform: rotate(-90deg);
+}
 .ring-track { fill: none; stroke: rgba(255, 255, 255, 0.10); stroke-width: 7; }
 .ring-progress {
   fill: none; stroke: var(--accent);
@@ -169,7 +182,10 @@ img, svg { max-width: 100%; }
   background: rgba(255, 255, 255, 0.10); margin: 14px 0 18px;
 }
 .progress-fill {
-  height: 100%; width: 0%;
+  height: 100%; width: 100%;
+  /* Filled via transform: scaleX from JS — no layout work per frame. */
+  transform: scaleX(0);
+  transform-origin: left center;
   background: linear-gradient(90deg, var(--accent), var(--accent-2));
   border-radius: 999px;
 }
@@ -315,6 +331,24 @@ kbd {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Windows High Contrast / forced-colors mode: gradient text would be
+   invisible (transparent fill over a forced background), so switch
+   stat numbers and accents to system colors. */
+@media (forced-colors: active) {
+  .stat-number {
+    background: none;
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
+    color: CanvasText;
+    -webkit-text-fill-color: CanvasText;
+  }
+  .progress-fill, .seg[aria-pressed="true"], .btn.primary { background: Highlight; }
+  .seg[aria-pressed="true"], .btn.primary { color: HighlightText; }
+  .ring-progress { stroke: Highlight; }
+  .breath-circle { forced-color-adjust: none; }
+  .card, .stat, .seg, .btn { border-color: CanvasText; }
 }
 
 /* PWA install */

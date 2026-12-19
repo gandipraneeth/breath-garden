@@ -18,3 +18,6 @@ Thumbs.db
 # Local scratch
 tmp/
 *.local
+
+# Compatibility test evidence (local only)
+compat/

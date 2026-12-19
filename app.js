@@ -64,6 +64,7 @@
     startedAt: null,     // performance.now() when the current segment began
     running: false,
     finished: false,
+    settling: false,
     lastPhaseKey: null,
     rafId: null
   };
@@ -139,25 +140,83 @@
     return state.elapsed + (nowMs() - state.startedAt) / 1000;
   }
 
+  // render() runs every animation frame, so every DOM write is guarded:
+  // unchanged values are never rewritten. Besides avoiding layout work,
+  // this stops the aria-live phase label from being re-announced by
+  // screen readers 60 times a second.
+  var lastRender = {};
+  function setText(key, el, value) {
+    if (lastRender[key] !== value) {
+      lastRender[key] = value;
+      el.textContent = value;
+    }
+  }
+  function setCircleScale(scale) {
+    var value = 'scale(' + scale.toFixed(3) + ')';
+    if (lastRender.circleScale !== value) {
+      lastRender.circleScale = value;
+      els.circle.style.transform = value;
+    }
+  }
+
   function render(elapsed) {
     var info = core.phaseAt(state.pattern, elapsed, { reducedMotion: reducedMotionQuery.matches });
     var progress = core.sessionProgress(elapsed, state.totalSeconds);
 
-    els.circle.style.transform = 'scale(' + info.scale.toFixed(3) + ')';
-    els.phase.textContent = state.finished ? 'Complete 🌿' : (state.running || elapsed > 0 ? info.label : 'Ready');
-    els.countdown.textContent = state.running || elapsed > 0 ? String(Math.ceil(info.phaseRemaining)) : '—';
-    els.timeLeft.textContent = core.formatTime(state.totalSeconds - elapsed);
-    els.cycles.textContent = String(core.cyclesCompleted(state.pattern, elapsed));
-    els.patternName.textContent = state.pattern.name;
-    els.ring.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - progress));
-    els.progressFill.style.width = (progress * 100).toFixed(1) + '%';
-    els.progressBar.setAttribute('aria-valuenow', String(Math.round(progress * 100)));
+    if (!state.settling) setCircleScale(info.scale);
+    setText('phase', els.phase, state.finished ? 'Complete 🌿' : (state.running || elapsed > 0 ? info.label : 'Ready'));
+    setText('countdown', els.countdown, state.running || elapsed > 0 ? String(Math.ceil(info.phaseRemaining)) : '—');
+    setText('timeLeft', els.timeLeft, core.formatTime(state.totalSeconds - elapsed));
+    setText('cycles', els.cycles, String(core.cyclesCompleted(state.pattern, elapsed)));
+    setText('patternName', els.patternName, state.pattern.name);
+
+    var dashOffset = String(Math.round(RING_CIRCUMFERENCE * (1 - progress) * 10) / 10);
+    if (lastRender.dashOffset !== dashOffset) {
+      lastRender.dashOffset = dashOffset;
+      els.ring.style.strokeDashoffset = dashOffset;
+    }
+    var fillTransform = 'scaleX(' + progress.toFixed(3) + ')';
+    if (lastRender.fillTransform !== fillTransform) {
+      lastRender.fillTransform = fillTransform;
+      els.progressFill.style.transform = fillTransform;
+    }
+    var ariaNow = String(Math.round(progress * 100));
+    if (lastRender.ariaNow !== ariaNow) {
+      lastRender.ariaNow = ariaNow;
+      els.progressBar.setAttribute('aria-valuenow', ariaNow);
+    }
 
     var phaseKey = info.cycleIndex + ':' + info.phaseIndex;
     if (state.running && phaseKey !== state.lastPhaseKey) {
       state.lastPhaseKey = phaseKey;
       playTone(info.label);
     }
+  }
+
+  // Sessions can end mid-breath (e.g. Sleep at 60s ends inside an
+  // inhale). Ease the circle back to its resting size instead of
+  // freezing it expanded.
+  function settleCircle(fromScale) {
+    if (reducedMotionQuery.matches || Math.abs(fromScale - 1) < 0.005) {
+      setCircleScale(1);
+      return;
+    }
+    state.settling = true;
+    var startedAt = nowMs();
+    var duration = 1200;
+    function step() {
+      if (!state.settling) return; // a reset/new session took over
+      var t = Math.min(1, (nowMs() - startedAt) / duration);
+      var eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      setCircleScale(fromScale + (1 - fromScale) * eased);
+      if (t < 1) {
+        requestFrame(step);
+      } else {
+        state.settling = false;
+        setCircleScale(1);
+      }
+    }
+    requestFrame(step);
   }
 
   function tick() {
@@ -201,6 +260,7 @@
   function resetSession() {
     state.running = false;
     state.finished = false;
+    state.settling = false;
     state.elapsed = 0;
     state.startedAt = null;
     state.lastPhaseKey = null;
@@ -224,6 +284,8 @@
     els.startPause.textContent = 'Start again';
     els.status.textContent = 'Session complete. Notice how you feel now. 🌿';
     render(state.elapsed);
+    settleCircle(core.phaseAt(state.pattern, state.totalSeconds,
+      { reducedMotion: reducedMotionQuery.matches }).scale);
     playTone('Exhale');
   }
 

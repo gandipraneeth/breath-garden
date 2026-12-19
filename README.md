@@ -21,6 +21,8 @@ Breath Garden is a tiny, calm web app that guides you through a short breathing 
 
 No sign-up. No tracking. No downloads. Just open the page and breathe.
 
+**▶️ Try it live: [gandipraneeth.github.io/breath-garden](https://gandipraneeth.github.io/breath-garden/)**
+
 ## ✨ Features
 
 - 🫁 **Three breathing patterns**
@@ -77,7 +79,8 @@ The code is split so the breathing math can be tested on its own:
 | `core.js` | Pure logic: patterns, phase-at-time calculation, circle scaling, session progress, and streak helpers. Runs in the browser and in Node. |
 | `app.js` | Browser UI: animation loop, controls, WebAudio tones, and `localStorage` stats. |
 | `index.html` + `styles.css` | The page and its dark, glassy garden styling. System fonts only — no CDNs, no web fonts. |
-| `manifest.webmanifest` + `sw.js` + `icons/` | PWA install metadata, offline service worker, and app icons. |
+| `manifest.webmanifest` + `sw.js` + `icons/` | PWA install metadata, offline service worker (network-first pages, stale-while-revalidate assets), and app icons. |
+| `scripts/stamp-sw.mjs` | Stamps the service-worker cache version from a content hash of the app files — run it after changing any app file so updates never get stuck behind a stale cache. |
 | `privacy.html` | Privacy policy page (also used as the Play Store privacy URL). |
 | `store/` | Google Play listing copy, feature graphic, store icon, and screenshots. |
 | `test/core.test.js` | Unit tests for the core logic, using Node's built-in test runner. |

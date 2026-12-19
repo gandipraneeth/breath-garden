@@ -1,9 +1,14 @@
-/* Breath Garden service worker — offline app shell, cache-first. No external requests. */
+/* Breath Garden service worker — offline app shell.
+   Navigations are network-first so updates arrive immediately;
+   static assets use stale-while-revalidate. No external requests.
+   CACHE_VERSION is stamped from a content hash of the app files by
+   scripts/stamp-sw.mjs — run it after changing any app file. */
 'use strict';
 
-var CACHE_NAME = 'breath-garden-v2';
+var CACHE_VERSION = 'c0d4c798cc6c';
+var CACHE_NAME = 'breath-garden-' + CACHE_VERSION;
+var MAX_CACHE_ENTRIES = 40;
 var APP_SHELL = [
-  './',
   'index.html',
   'styles.css',
   'app.js',
@@ -13,15 +18,18 @@ var APP_SHELL = [
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/icon-maskable-512.png',
-  'icons/apple-touch-icon.png',
-  'assets/banner.svg'
+  'icons/apple-touch-icon.png'
 ];
 
 self.addEventListener('install', function (event) {
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(function (cache) { return cache.addAll(APP_SHELL); })
-      .then(function () { return self.skipWaiting(); })
+    caches.open(CACHE_NAME).then(function (cache) {
+      // Add files one by one so a single missing asset cannot
+      // abort the whole offline install.
+      return Promise.all(APP_SHELL.map(function (path) {
+        return cache.add(path).catch(function () { /* keep installing */ });
+      }));
+    }).then(function () { return self.skipWaiting(); })
   );
 });
 
@@ -37,26 +45,61 @@ self.addEventListener('activate', function (event) {
   );
 });
 
+// Keep the cache bounded: drop the oldest entries past the cap.
+function trimCache(cache) {
+  return cache.keys().then(function (keys) {
+    if (keys.length <= MAX_CACHE_ENTRIES) return null;
+    return Promise.all(keys.slice(0, keys.length - MAX_CACHE_ENTRIES).map(function (key) {
+      return cache.delete(key);
+    }));
+  }).catch(function () { return null; });
+}
+
+function putInCache(request, response) {
+  if (!response || !response.ok) return Promise.resolve();
+  var copy = response.clone();
+  return caches.open(CACHE_NAME).then(function (cache) {
+    return cache.put(request, copy).then(function () { return trimCache(cache); });
+  }).catch(function () { return null; });
+}
+
 self.addEventListener('fetch', function (event) {
   var request = event.request;
   if (request.method !== 'GET') return;
   var url = new URL(request.url);
   if (url.origin !== self.location.origin) return; // never proxy external requests
 
-  event.respondWith(
-    caches.match(request, { ignoreSearch: true }).then(function (cached) {
-      if (cached) return cached;
-      return fetch(request).then(function (response) {
-        if (response && response.ok) {
-          var copy = response.clone();
-          caches.open(CACHE_NAME).then(function (cache) { cache.put(request, copy); });
-        }
+  if (request.mode === 'navigate') {
+    // Network-first for pages: fresh HTML (and therefore fresh asset
+    // URLs) whenever online, cached shell when offline.
+    event.respondWith(
+      fetch(request).then(function (response) {
+        var forShell = response.clone();
+        event.waitUntil(Promise.all([
+          putInCache(request, response),
+          putInCache('index.html', forShell)
+        ]));
         return response;
       }).catch(function () {
-        // Offline fallback: serve the app shell for navigations.
-        if (request.mode === 'navigate') return caches.match('index.html');
-        return Response.error();
+        return caches.match('index.html');
+      })
+    );
+    return;
+  }
+
+  // Stale-while-revalidate for static assets: instant from cache,
+  // refreshed in the background for the next visit.
+  event.respondWith(
+    caches.match(request, { ignoreSearch: true }).then(function (cached) {
+      var network = fetch(request).then(function (response) {
+        event.waitUntil(putInCache(request, response));
+        return response;
       });
+      if (cached) {
+        network.catch(function () { /* offline: cached copy already served */ });
+        return cached;
+      }
+      return network.catch(function () { return Response.error(); });
     })
   );
 });

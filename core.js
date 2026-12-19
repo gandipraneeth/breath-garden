@@ -151,13 +151,20 @@
     return { completedSessions: 0, lastDate: null, currentStreak: 0, longestStreak: 0 };
   }
 
+  // Coerce to a non-negative whole number. Math.trunc (not `| 0`) so
+  // values beyond 32-bit range survive instead of wrapping.
+  function safeCount(value) {
+    var n = Math.trunc(Number(value));
+    return isFinite(n) && n > 0 ? n : 0;
+  }
+
   function normalizeStats(stats) {
-    var s = stats || {};
+    var s = stats && typeof stats === 'object' ? stats : {};
     return {
-      completedSessions: Math.max(0, s.completedSessions | 0),
+      completedSessions: safeCount(s.completedSessions),
       lastDate: typeof s.lastDate === 'string' ? s.lastDate : null,
-      currentStreak: Math.max(0, s.currentStreak | 0),
-      longestStreak: Math.max(0, s.longestStreak | 0)
+      currentStreak: safeCount(s.currentStreak),
+      longestStreak: safeCount(s.longestStreak)
     };
   }
 
