@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-label="Breath Garden — a 60-second breathing reset">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#070B1F"/>
+      <stop offset="0.5" stop-color="#131A3E"/>
+      <stop offset="1" stop-color="#0E2A3A"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#22D3EE"/>
+      <stop offset="0.55" stop-color="#818CF8"/>
+      <stop offset="1" stop-color="#34D399"/>
+    </linearGradient>
+    <radialGradient id="breath" cx="0.38" cy="0.32" r="0.75">
+      <stop offset="0" stop-color="#A5F3FC"/>
+      <stop offset="0.4" stop-color="#22D3EE"/>
+      <stop offset="0.75" stop-color="#6366F1"/>
+      <stop offset="1" stop-color="#312E81"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#22D3EE" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#22D3EE" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="22"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="360" fill="url(#bg)"/>
+  <ellipse cx="160" cy="30" rx="320" ry="150" fill="url(#glow)" filter="url(#soft)"/>
+  <ellipse cx="1040" cy="330" rx="340" ry="160" fill="url(#glow)" filter="url(#soft)" opacity="0.7"/>
+
+  <!-- rising breath bubbles / garden seeds -->
+  <g fill="none" stroke="#67E8F9">
+    <circle cx="880" cy="270" r="10" stroke-opacity="0.55" stroke-width="2"/>
+    <circle cx="925" cy="215" r="7" stroke-opacity="0.45" stroke-width="2"/>
+    <circle cx="855" cy="180" r="5" stroke-opacity="0.4" stroke-width="2"/>
+    <circle cx="1090" cy="240" r="8" stroke-opacity="0.5" stroke-width="2"/>
+    <circle cx="1130" cy="175" r="5" stroke-opacity="0.4" stroke-width="2"/>
+    <circle cx="760" cy="295" r="6" stroke-opacity="0.35" stroke-width="2"/>
+  </g>
+  <g fill="#A5F3FC">
+    <circle cx="120" cy="70" r="2"><animate attributeName="opacity" values="0.9;0.3;0.9" dur="3.4s" repeatCount="indefinite"/></circle>
+    <circle cx="430" cy="55" r="1.7" opacity="0.75"><animate attributeName="opacity" values="0.75;0.25;0.75" dur="2.8s" repeatCount="indefinite"/></circle>
+    <circle cx="650" cy="90" r="1.5" opacity="0.6"/>
+    <circle cx="1020" cy="65" r="2" opacity="0.85"><animate attributeName="opacity" values="0.85;0.3;0.85" dur="3.9s" repeatCount="indefinite"/></circle>
+    <circle cx="80" cy="300" r="1.5" opacity="0.55"/>
+  </g>
+
+  <!-- breathing circle with progress ring -->
+  <g transform="translate(965,175)">
+    <circle r="128" fill="url(#glow)"/>
+    <circle r="104" fill="none" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="8"/>
+    <circle r="104" fill="none" stroke="url(#accent)" stroke-width="8" stroke-linecap="round"
+            stroke-dasharray="653.5" stroke-dashoffset="190" transform="rotate(-90)"/>
+    <circle r="62" fill="url(#breath)">
+      <animate attributeName="r" values="50;68;68;50;50" keyTimes="0;0.28;0.5;0.78;1" dur="8s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+
+  <!-- simple sprout -->
+  <g transform="translate(46,54) scale(0.8)" stroke="#34D399" stroke-width="4" stroke-linecap="round" fill="none">
+    <path d="M0 34 C0 18 0 8 0 -6"/>
+    <path d="M0 6 C-16 4 -24 -6 -25 -18 C-12 -18 -3 -10 0 2"/>
+    <path d="M0 -2 C14 -5 21 -14 22 -26 C10 -25 2 -16 0 -4"/>
+  </g>
+
+  <g font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <text x="80" y="104" font-size="20" font-weight="700" letter-spacing="5" fill="#67E8F9">BREATHE · RESET · GROW</text>
+    <text x="76" y="182" font-size="88" font-weight="800" fill="#F8FAFC">Breath Garden</text>
+    <rect x="82" y="204" width="300" height="5" rx="2.5" fill="url(#accent)"/>
+    <text x="80" y="248" font-size="29" font-weight="500" fill="#C7D2FE">A 60-second breathing reset</text>
+    <text x="80" y="284" font-size="18" fill="#94A3C8">Box · Calm · Sleep patterns, guided by one gentle circle.</text>
+  </g>
+
+  <g font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600">
+    <rect x="132" y="306" width="170" height="32" rx="16" fill="#0B1026" fill-opacity="0.65" stroke="#475569" stroke-opacity="0.6"/>
+    <text x="217" y="327" text-anchor="middle" fill="#E2E8F0">No sign-up</text>
+    <rect x="316" y="306" width="150" height="32" rx="16" fill="#0B1026" fill-opacity="0.65" stroke="#475569" stroke-opacity="0.6"/>
+    <text x="391" y="327" text-anchor="middle" fill="#E2E8F0">Works offline</text>
+    <rect x="480" y="306" width="180" height="32" rx="16" fill="#0B1026" fill-opacity="0.65" stroke="#475569" stroke-opacity="0.6"/>
+    <text x="570" y="327" text-anchor="middle" fill="#E2E8F0">Private by design</text>
+  </g>
+</svg>

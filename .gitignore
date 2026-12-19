@@ -1,0 +1,20 @@
+# Dependencies (this project has none, but keep things tidy)
+node_modules/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+*~
+
+# Local scratch
+tmp/
+*.local
