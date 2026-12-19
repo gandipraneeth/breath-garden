@@ -12,7 +12,7 @@
   <title>Breath Garden — a 60-second breathing reset</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -77,6 +77,8 @@
 
       <p class="status" id="status" aria-live="polite">Press Start or hit the spacebar when you're ready.</p>
       <p class="hint">Tip: <kbd>Space</kbd> starts and pauses.</p>
+      <p class="ios-hint" id="ios-install-hint" hidden>📲 Install Breath Garden: tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>. It opens full-screen and works offline.</p>
+      <noscript><p class="noscript-note">Breath Garden needs JavaScript for the breathing timer. Please enable JavaScript, then reload — everything runs privately on your device.</p></noscript>
     </section>
 
     <section class="card stats" aria-label="Your garden so far">

@@ -58,6 +58,16 @@ The PWA is packaged for Google Play as a Trusted Web Activity (TWA). Store copy,
 
 Privacy: see [privacy.html](./privacy.html) — no accounts, no tracking; stats stay on your device.
 
+## 🌐 Compatibility
+
+Breath Garden is built to work on any phone, tablet, or computer with a modern browser — no downloads, plugins, or external assets required.
+
+- **Browsers:** current Chrome, Edge, Firefox, Safari (macOS and iOS), and Samsung Internet. The app uses only long-supported web standards, with fallbacks for older engines (for example `vh` units under `dvh`, a solid card color under the glass blur, and prefixed WebAudio on Safari).
+- **Responsive range:** layouts are tested from 320 px wide phones (small Android phones, iPhone SE) through tablets to 1920 px desktops, including landscape phones. Tap targets are at least 44 px, text stays readable without pinch-zooming, and the layout respects notched-screen safe areas.
+- **Motion & input:** if your system prefers reduced motion, the breathing circle moves much more gently. Everything works by touch, mouse, or keyboard (Tab to move, Space to start/pause).
+- **Install on iPhone/iPad:** Safari doesn't show an automatic install prompt. Open the app, tap **Share**, then **Add to Home Screen** — the app shows this hint on iOS devices that haven't installed it yet.
+- **Install on Android/desktop:** use the **Install app** button in the session card (Chrome/Edge/Samsung Internet), or your browser's install menu.
+
 ## 🧠 How it works
 
 The code is split so the breathing math can be tested on its own:

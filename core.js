@@ -133,9 +133,11 @@
 
   function dateKey(date) {
     var d = date instanceof Date ? date : new Date(date);
-    var month = String(d.getMonth() + 1).padStart(2, '0');
-    var day = String(d.getDate()).padStart(2, '0');
-    return d.getFullYear() + '-' + month + '-' + day;
+    // Manual zero-padding instead of String.padStart for older engines.
+    var month = d.getMonth() + 1;
+    var day = d.getDate();
+    return d.getFullYear() + '-' + (month < 10 ? '0' : '') + month +
+      '-' + (day < 10 ? '0' : '') + day;
   }
 
   function dayDiff(fromKey, toKey) {

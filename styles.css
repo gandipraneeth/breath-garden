@@ -1,4 +1,10 @@
-/* Breath Garden — original styles. System fonts only, no external assets. */
+/* Breath Garden — original styles. System fonts only, no external assets.
+   Compatibility notes:
+   - vh units always come with svh/dvh upgrades for mobile browser chrome.
+   - backdrop-filter has a -webkit- prefix and a solid-color fallback.
+   - Gradient text is behind @supports so numbers never vanish.
+   - Flex `gap` has margin fallbacks for pre-2021 engines (see the
+     @supports not (aspect-ratio) block near the end). */
 
 :root {
   --ink: #eef2ff;
@@ -11,23 +17,48 @@
 
 * { box-sizing: border-box; }
 
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overflow-x: hidden;
+  overflow-x: clip;
+}
+
 html, body { margin: 0; padding: 0; }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Helvetica, Arial, sans-serif;
   color: var(--ink);
   min-height: 100vh;
+  min-height: 100svh;
+  min-height: 100dvh;
   background:
     radial-gradient(900px 500px at 15% -5%, rgba(34, 211, 238, 0.20), transparent 60%),
     radial-gradient(900px 600px at 90% 110%, rgba(129, 140, 248, 0.25), transparent 60%),
     linear-gradient(160deg, #070b1f 0%, #131a3e 55%, #0e2a3a 100%);
+  background-color: #070b1f;
   background-attachment: fixed;
+  overflow-x: hidden;
+  overflow-x: clip;
+  overflow-wrap: break-word;
 }
+
+/* Fixed backgrounds repaint badly (or are ignored) on touch browsers. */
+@media (hover: none) {
+  body { background-attachment: scroll; }
+}
+
+button, input { font-family: inherit; }
+img, svg { max-width: 100%; }
 
 .garden {
   max-width: 760px;
   margin: 0 auto;
-  padding: 32px 18px 48px;
+  /* Safe-area aware padding for notched phones (viewport-fit=cover). */
+  padding-top: calc(32px + env(safe-area-inset-top, 0px));
+  padding-right: calc(18px + env(safe-area-inset-right, 0px));
+  padding-bottom: calc(48px + env(safe-area-inset-bottom, 0px));
+  padding-left: calc(18px + env(safe-area-inset-left, 0px));
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -38,17 +69,23 @@ body {
   letter-spacing: 0.22em; text-transform: uppercase; font-size: 13px;
   color: var(--accent); font-weight: 700; margin: 0 0 10px;
 }
-.hero h1 { font-size: clamp(28px, 6vw, 42px); margin: 0 0 10px; line-height: 1.15; }
+.hero h1 { font-size: 32px; font-size: clamp(28px, 6vw, 42px); margin: 0 0 10px; line-height: 1.15; }
 .lede { color: var(--muted); font-size: 16px; line-height: 1.55; margin: 0 auto; max-width: 540px; }
 
 .card {
+  background: #131a3e;
   background: rgba(19, 26, 62, 0.55);
   border: 1px solid var(--card-border);
   border-radius: var(--radius);
   padding: 22px;
-  backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
   box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+}
+/* Without backdrop blur the translucent card can get hard to read over the
+   bright parts of the gradient, so make it nearly opaque instead. */
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .card { background: rgba(19, 26, 62, 0.94); }
 }
 
 .controls-row {
@@ -63,26 +100,43 @@ body {
   background: rgba(255, 255, 255, 0.04);
   color: var(--ink);
   border-radius: 999px;
-  padding: 8px 14px;
-  font-size: 14px; font-weight: 600;
+  padding: 10px 16px;
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 15px; font-weight: 600;
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 .seg:hover { border-color: var(--accent); }
 .seg[aria-pressed="true"] {
   background: linear-gradient(90deg, var(--accent), var(--accent-2));
   color: #0b1026; border-color: transparent;
 }
-.seg:focus-visible, .btn:focus-visible, .toggle input:focus-visible {
+
+/* Keyboard focus: :focus fallback first for engines without :focus-visible,
+   then mouse/touch focus rings are removed where :focus-visible exists. */
+.seg:focus, .btn:focus, .toggle input:focus, a:focus {
   outline: 3px solid var(--accent); outline-offset: 2px;
+}
+@supports selector(:focus-visible) {
+  .seg:focus:not(:focus-visible), .btn:focus:not(:focus-visible),
+  .toggle input:focus:not(:focus-visible), a:focus:not(:focus-visible) {
+    outline: none;
+  }
 }
 
 /* Breathing stage */
 .stage {
   position: relative;
   width: min(320px, 78vw);
+  height: min(320px, 78vw); /* fallback where aspect-ratio is unsupported */
   aspect-ratio: 1 / 1;
   margin: 22px auto 10px;
-  display: grid; place-items: center;
+  /* Flex (not grid): the circle's percentage size must resolve against
+     the stage box, which a content-sized grid track does not guarantee. */
+  display: flex; align-items: center; justify-content: center;
 }
 .ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
 .ring-track { fill: none; stroke: rgba(255, 255, 255, 0.10); stroke-width: 7; }
@@ -99,8 +153,8 @@ body {
   transform: scale(1);
   will-change: transform;
 }
-.stage-text { position: absolute; text-align: center; pointer-events: none; }
-.phase { font-size: 26px; font-weight: 800; margin: 0; text-shadow: 0 2px 18px rgba(0,0,0,0.5); }
+.stage-text { position: absolute; text-align: center; pointer-events: none; max-width: 84%; }
+.phase { font-size: 24px; font-size: clamp(22px, 7vw, 26px); font-weight: 800; margin: 0; text-shadow: 0 2px 18px rgba(0,0,0,0.5); }
 .countdown { font-size: 18px; color: var(--muted); margin: 4px 0 0; font-variant-numeric: tabular-nums; }
 
 .session-meta {
@@ -126,7 +180,10 @@ body {
   background: rgba(255, 255, 255, 0.05);
   color: var(--ink);
   border-radius: 12px; padding: 12px 26px;
+  min-height: 48px; min-width: 44px;
   font-size: 16px; font-weight: 700; cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 .btn.primary {
   background: linear-gradient(90deg, var(--accent), var(--accent-2));
@@ -134,14 +191,34 @@ body {
 }
 .btn:hover { filter: brightness(1.1); }
 
-.toggle { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; cursor: pointer; }
-.toggle input { width: 20px; height: 20px; accent-color: var(--accent); cursor: pointer; }
+.toggle {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 15px; cursor: pointer;
+  min-height: 44px; padding: 6px 8px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.toggle input { width: 22px; height: 22px; accent-color: var(--accent); cursor: pointer; flex: none; }
 
-.status { text-align: center; color: var(--muted); margin: 16px 0 4px; min-height: 22px; }
-.hint { text-align: center; color: var(--muted); font-size: 13px; margin: 0; }
+.status { text-align: center; color: var(--muted); font-size: 16px; margin: 16px 0 4px; min-height: 22px; }
+.hint { text-align: center; color: var(--muted); font-size: 14px; margin: 0; }
 kbd {
   background: rgba(255,255,255,0.10); border: 1px solid var(--card-border);
   border-bottom-width: 2px; border-radius: 6px; padding: 1px 7px; font-family: inherit;
+}
+
+/* iOS install hint (Safari has no beforeinstallprompt) */
+.ios-hint {
+  text-align: center; color: var(--ink); font-size: 15px; line-height: 1.5;
+  margin: 16px auto 0; max-width: 440px;
+  background: rgba(34, 211, 238, 0.10);
+  border: 1px solid var(--card-border);
+  border-radius: 12px; padding: 12px 14px;
+}
+.ios-hint[hidden] { display: none; }
+.noscript-note {
+  text-align: center; color: var(--ink); font-size: 15px;
+  border: 1px solid var(--card-border); border-radius: 12px; padding: 12px 14px; margin: 16px 0 0;
 }
 
 /* Stats */
@@ -153,32 +230,92 @@ kbd {
 }
 .stat-number {
   font-size: 34px; font-weight: 800; margin: 0;
-  background: linear-gradient(90deg, var(--accent), var(--accent-2));
-  -webkit-background-clip: text; background-clip: text; color: transparent;
+  color: var(--accent); /* readable fallback if gradient text is unsupported */
 }
-.stat-label { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
-.stats-note { color: var(--muted); font-size: 13px; margin: 14px 0 0; text-align: center; }
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .stat-number {
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+}
+.stat-label { color: var(--muted); font-size: 14px; margin: 6px 0 0; }
+.stats-note { color: var(--muted); font-size: 14px; margin: 14px 0 0; text-align: center; }
 
 .footer { text-align: center; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.footer p { margin: 6px 0; }
 
+/* Links get a real tap target, not just their text height. */
+.privacy-link, .card a, .footer a {
+  color: var(--accent); text-decoration: none; font-weight: 600;
+  display: inline-block; padding: 12px 10px; margin: -6px 0;
+  min-height: 44px; line-height: 20px;
+}
+.privacy-link:hover, .card a:hover, .footer a:hover { text-decoration: underline; }
+
+/* Long-form card text (privacy page) */
+.card p, .card li { line-height: 1.6; }
+.card code { overflow-wrap: anywhere; }
+
+/* Small phones */
 @media (max-width: 540px) {
   .card { padding: 18px 14px; }
   .controls-label { min-width: 100%; }
+  .segmented { width: 100%; }
+  .seg { flex: 1 1 auto; padding: 10px 10px; }
+  .session-meta { gap: 8px 16px; }
   .stats-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stat { padding: 12px 4px; }
   .stat-number { font-size: 26px; }
-  .actions { flex-direction: column; }
-  .btn.primary { width: 100%; }
+  .actions { flex-direction: column; align-items: stretch; }
+  .actions .btn { width: 100%; }
+  .actions .toggle { justify-content: center; }
+}
+
+/* Landscape phones and other short viewports: shrink the stage so the
+   session controls are reachable without a long scroll. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .garden { gap: 12px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); }
+  .hero { padding-top: 0; }
+  .hero h1 { font-size: 26px; margin-bottom: 4px; }
+  .lede { font-size: 15px; }
+  .card { padding: 16px 18px; }
+  .controls-row { margin-bottom: 8px; }
+  .stage {
+    width: min(240px, 62vh, 70vw);
+    width: min(240px, 62svh, 70vw);
+    height: min(240px, 62vh, 70vw);
+    height: min(240px, 62svh, 70vw);
+    margin: 10px auto 4px;
+  }
+  .phase { font-size: 20px; }
+  .session-meta { margin: 8px 0 2px; }
+  .progress { margin: 8px 0 10px; }
+}
+
+/* Legacy engines (roughly Safari < 15): flex `gap` and `aspect-ratio`
+   may be missing, so fall back to margins and an explicit stage height. */
+@supports not (aspect-ratio: 1 / 1) {
+  .stage { height: min(320px, 78vw); }
+  .garden > * { margin-bottom: 20px; }
+  .garden > *:last-child { margin-bottom: 0; }
+  .controls-row > * { margin-right: 12px; }
+  .segmented .seg { margin: 0 8px 8px 0; }
+  .session-meta p { margin: 0 13px 6px; }
+  .actions > * { margin: 0 6px 6px; }
+  .toggle input { margin-right: 8px; }
 }
 
 /* Gentler experience for people who prefer reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  .breath-circle { box-shadow: 0 0 24px rgba(34, 211, 238, 0.30); }
+  .breath-circle { box-shadow: 0 0 24px rgba(34, 211, 238, 0.30); will-change: auto; }
   .btn:hover { filter: none; }
-  * { scroll-behavior: auto !important; }
+  * {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
-/* PWA install + footer links */
+/* PWA install */
 .install-btn[hidden] { display: none; }
-.privacy-link { color: var(--accent); text-decoration: none; font-weight: 600; }
-.privacy-link:hover { text-decoration: underline; }
-.footer a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }

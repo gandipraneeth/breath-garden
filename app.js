@@ -34,7 +34,28 @@
     lengthBtns: Array.prototype.slice.call(document.querySelectorAll('.length-btn'))
   };
 
-  var reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  // matchMedia is missing in a few embedded/legacy webviews — never assume it.
+  function mediaQuery(query) {
+    try {
+      if (typeof window.matchMedia === 'function') return window.matchMedia(query);
+    } catch (e) { /* fall through */ }
+    return { matches: false };
+  }
+
+  function nowMs() {
+    return (window.performance && typeof window.performance.now === 'function')
+      ? window.performance.now()
+      : Date.now();
+  }
+
+  var requestFrame = (typeof window.requestAnimationFrame === 'function')
+    ? function (cb) { return window.requestAnimationFrame(cb); }
+    : function (cb) { return window.setTimeout(function () { cb(nowMs()); }, 16); };
+  var cancelFrame = (typeof window.cancelAnimationFrame === 'function')
+    ? function (id) { window.cancelAnimationFrame(id); }
+    : function (id) { window.clearTimeout(id); };
+
+  var reducedMotionQuery = mediaQuery('(prefers-reduced-motion: reduce)');
 
   var state = {
     pattern: core.getPattern('box'),
@@ -74,23 +95,38 @@
   var audioCtx = null;
   var TONE_FREQUENCIES = { Inhale: 392, Hold: 330, Exhale: 262 };
 
+  function ensureAudio() {
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended' && typeof audioCtx.resume === 'function') {
+        var resumed = audioCtx.resume();
+        if (resumed && typeof resumed.catch === 'function') resumed.catch(function () { /* stay silent */ });
+      }
+      return audioCtx;
+    } catch (e) {
+      return null;
+    }
+  }
+
   function playTone(label) {
     if (!els.toneToggle.checked) return;
     try {
-      var Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return;
-      if (!audioCtx) audioCtx = new Ctx();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+      var ctx = ensureAudio();
+      if (!ctx) return;
 
-      var now = audioCtx.currentTime;
-      var osc = audioCtx.createOscillator();
-      var gain = audioCtx.createGain();
+      var now = ctx.currentTime;
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
       osc.type = 'sine';
       osc.frequency.value = TONE_FREQUENCIES[label] || 330;
       gain.gain.setValueAtTime(0.0001, now);
       gain.gain.exponentialRampToValueAtTime(0.12, now + 0.08);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.9);
-      osc.connect(gain).connect(audioCtx.destination);
+      // connect() chaining returns undefined in older Safari — wire stepwise.
+      osc.connect(gain);
+      gain.connect(ctx.destination);
       osc.start(now);
       osc.stop(now + 1);
     } catch (e) { /* audio is optional decoration */ }
@@ -100,7 +136,7 @@
 
   function currentElapsed() {
     if (!state.running || state.startedAt === null) return state.elapsed;
-    return state.elapsed + (performance.now() - state.startedAt) / 1000;
+    return state.elapsed + (nowMs() - state.startedAt) / 1000;
   }
 
   function render(elapsed) {
@@ -132,24 +168,27 @@
       return;
     }
     render(elapsed);
-    state.rafId = requestAnimationFrame(tick);
+    state.rafId = requestFrame(tick);
   }
 
   function start() {
     if (state.finished) resetSession();
+    // Create/resume the AudioContext inside the tap/click gesture so iOS
+    // Safari unlocks audio instead of leaving it suspended.
+    if (els.toneToggle.checked) ensureAudio();
     state.running = true;
-    state.startedAt = performance.now();
+    state.startedAt = nowMs();
     state.lastPhaseKey = null;
     els.startPause.textContent = 'Pause';
     els.status.textContent = 'Follow the circle. Let your shoulders drop.';
-    state.rafId = requestAnimationFrame(tick);
+    state.rafId = requestFrame(tick);
   }
 
   function pause() {
     state.elapsed = currentElapsed();
     state.running = false;
     state.startedAt = null;
-    if (state.rafId) cancelAnimationFrame(state.rafId);
+    if (state.rafId) cancelFrame(state.rafId);
     els.startPause.textContent = 'Resume';
     els.status.textContent = 'Paused. Your place is kept.';
     render(state.elapsed);
@@ -165,7 +204,7 @@
     state.elapsed = 0;
     state.startedAt = null;
     state.lastPhaseKey = null;
-    if (state.rafId) cancelAnimationFrame(state.rafId);
+    if (state.rafId) cancelFrame(state.rafId);
     els.startPause.textContent = 'Start';
     els.status.textContent = "Press Start or hit the spacebar when you're ready.";
     render(0);
@@ -176,7 +215,7 @@
     state.running = false;
     state.finished = true;
     state.startedAt = null;
-    if (state.rafId) cancelAnimationFrame(state.rafId);
+    if (state.rafId) cancelFrame(state.rafId);
 
     var stats = core.recordSession(loadStats(), new Date());
     saveStats(stats);
@@ -220,13 +259,26 @@
   });
 
   document.addEventListener('keydown', function (event) {
-    if (event.code !== 'Space' && event.key !== ' ') return;
+    var isSpace = event.code === 'Space' || event.key === ' ' ||
+      event.key === 'Spacebar' || event.keyCode === 32;
+    if (!isSpace || event.repeat) return;
     var target = event.target;
     var tag = target && target.tagName ? target.tagName.toLowerCase() : '';
-    if (tag === 'input' && target.type !== 'checkbox') return;
-    if (tag === 'textarea' || tag === 'select') return;
+    // If focus is on a control, Space already activates it natively
+    // (Start toggles, Reset resets, the checkbox flips). Handling it
+    // here too would double-fire — e.g. Space on Reset would start
+    // the session instead of just resetting.
+    if (tag === 'button' || tag === 'input' || tag === 'textarea' ||
+        tag === 'select' || tag === 'a') return;
+    if (target && target.isContentEditable) return;
     event.preventDefault();
     toggle();
+  });
+
+  // If the tab is hidden or the phone locks mid-session, pause instead
+  // of letting wall-clock time silently finish the session.
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden && state.running) pause();
   });
 
   // ---------- Init ----------
@@ -252,11 +304,30 @@
   var installBtn = document.getElementById('install-btn');
   if (!installBtn) return;
 
+  function standaloneMode() {
+    try {
+      if (typeof window.matchMedia === 'function' &&
+          window.matchMedia('(display-mode: standalone)').matches) return true;
+    } catch (e) { /* fall through */ }
+    return window.navigator.standalone === true; // iOS home-screen apps
+  }
+
+  // iOS/iPadOS Safari never fires beforeinstallprompt, so it needs the
+  // manual Share → Add to Home Screen hint instead of an install button.
+  function isIOS() {
+    var ua = window.navigator.userAgent || '';
+    if (/iPhone|iPad|iPod/i.test(ua)) return true;
+    // iPadOS 13+ reports a Mac user agent but has touch points.
+    return /Macintosh/i.test(ua) && (window.navigator.maxTouchPoints || 0) > 1;
+  }
+
   var deferredPrompt = null;
-  var installed = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  var installed = standaloneMode();
+  var iosHint = document.getElementById('ios-install-hint');
 
   function refreshInstallButton() {
     installBtn.hidden = installed || !deferredPrompt;
+    if (iosHint) iosHint.hidden = installed || !!deferredPrompt || !isIOS();
   }
 
   window.addEventListener('beforeinstallprompt', function (event) {
@@ -267,11 +338,22 @@
 
   installBtn.addEventListener('click', function () {
     if (!deferredPrompt) return;
-    deferredPrompt.prompt();
-    deferredPrompt.userChoice.then(function () {
+    var promptResult = deferredPrompt.prompt();
+    if (promptResult && typeof promptResult.catch === 'function') {
+      promptResult.catch(function () { /* prompt unavailable */ });
+    }
+    if (deferredPrompt.userChoice && typeof deferredPrompt.userChoice.then === 'function') {
+      deferredPrompt.userChoice.then(function () {
+        deferredPrompt = null;
+        refreshInstallButton();
+      }).catch(function () {
+        deferredPrompt = null;
+        refreshInstallButton();
+      });
+    } else {
       deferredPrompt = null;
       refreshInstallButton();
-    });
+    }
   });
 
   window.addEventListener('appinstalled', function () {

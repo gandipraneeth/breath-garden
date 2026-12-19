@@ -1,7 +1,7 @@
 /* Breath Garden service worker — offline app shell, cache-first. No external requests. */
 'use strict';
 
-var CACHE_NAME = 'breath-garden-v1';
+var CACHE_NAME = 'breath-garden-v2';
 var APP_SHELL = [
   './',
   'index.html',
