@@ -90,6 +90,8 @@ HTML · CSS · Vanilla JavaScript · WebAudio · `localStorage` · Node's built-
 
 ## 📄 License
 
-Released under the [MIT License](./LICENSE). Copyright © 2026 gandipraneeth.
+Released under the [MIT License](./LICENSE). Copyright © 2026 Praneeth Gandi.
 
 You are free to use, copy, modify, and share this project — a link back is always appreciated. 🌱
+
+Built by [Praneeth Gandi](https://github.com/gandipraneeth).
