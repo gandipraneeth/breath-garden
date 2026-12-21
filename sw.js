@@ -5,7 +5,7 @@
    scripts/stamp-sw.mjs — run it after changing any app file. */
 'use strict';
 
-var CACHE_VERSION = 'c0d4c798cc6c';
+var CACHE_VERSION = 'fd29b7c79d0c';
 var CACHE_NAME = 'breath-garden-' + CACHE_VERSION;
 var MAX_CACHE_ENTRIES = 40;
 var APP_SHELL = [

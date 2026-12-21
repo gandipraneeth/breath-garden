@@ -42,16 +42,26 @@
         </div>
       </div>
 
-      <div class="stage">
+      <div class="stage" id="stage" role="button" tabindex="0" aria-label="Start or pause the breathing session">
         <svg class="ring" viewBox="0 0 240 240" aria-hidden="true" focusable="false">
           <circle class="ring-track" cx="120" cy="120" r="108"></circle>
           <circle class="ring-progress" id="ring-progress" cx="120" cy="120" r="108"></circle>
         </svg>
         <div class="breath-circle" id="breath-circle" aria-hidden="true"></div>
         <div class="stage-text">
-          <p class="phase" id="phase-label" aria-live="polite">Ready</p>
+          <p class="phase" id="phase-label" aria-live="polite">Tap to start</p>
           <p class="countdown" id="countdown" aria-hidden="true">—</p>
         </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn primary" id="start-pause">Start</button>
+        <button type="button" class="btn" id="reset">Reset</button>
+        <button type="button" class="btn install-btn" id="install-btn" hidden>Install app</button>
+        <label class="toggle">
+          <input type="checkbox" id="tone-toggle" checked />
+          <span>Soft tones</span>
+        </label>
       </div>
 
       <div class="session-meta">
@@ -65,17 +75,7 @@
         <div class="progress-fill" id="progress-fill"></div>
       </div>
 
-      <div class="actions">
-        <button type="button" class="btn primary" id="start-pause">Start</button>
-        <button type="button" class="btn" id="reset">Reset</button>
-        <button type="button" class="btn install-btn" id="install-btn" hidden>Install app</button>
-        <label class="toggle">
-          <input type="checkbox" id="tone-toggle" checked />
-          <span>Soft tones</span>
-        </label>
-      </div>
-
-      <p class="status" id="status" aria-live="polite">Press Start or hit the spacebar when you're ready.</p>
+      <p class="status" id="status" aria-live="polite">Tap the circle or press Start when you're ready.</p>
       <p class="hint">Tip: <kbd>Space</kbd> starts and pauses.</p>
       <p class="ios-hint" id="ios-install-hint" hidden>📲 Install Breath Garden: tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>. It opens full-screen and works offline.</p>
       <noscript><p class="noscript-note">Breath Garden needs JavaScript for the breathing timer. Please enable JavaScript, then reload — everything runs privately on your device.</p></noscript>

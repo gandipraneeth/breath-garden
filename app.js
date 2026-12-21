@@ -164,7 +164,7 @@
     var progress = core.sessionProgress(elapsed, state.totalSeconds);
 
     if (!state.settling) setCircleScale(info.scale);
-    setText('phase', els.phase, state.finished ? 'Complete 🌿' : (state.running || elapsed > 0 ? info.label : 'Ready'));
+    setText('phase', els.phase, state.finished ? 'Complete 🌿' : (state.running || elapsed > 0 ? info.label : 'Tap to start'));
     setText('countdown', els.countdown, state.running || elapsed > 0 ? String(Math.ceil(info.phaseRemaining)) : '—');
     setText('timeLeft', els.timeLeft, core.formatTime(state.totalSeconds - elapsed));
     setText('cycles', els.cycles, String(core.cyclesCompleted(state.pattern, elapsed)));
@@ -266,7 +266,7 @@
     state.lastPhaseKey = null;
     if (state.rafId) cancelFrame(state.rafId);
     els.startPause.textContent = 'Start';
-    els.status.textContent = "Press Start or hit the spacebar when you're ready.";
+    els.status.textContent = "Tap the circle or press Start when you're ready.";
     render(0);
   }
 
@@ -314,6 +314,21 @@
 
   els.startPause.addEventListener('click', toggle);
   els.reset.addEventListener('click', resetSession);
+
+  // The circle is the most obvious tap target, so tapping it starts
+  // and pauses too — first-time users reach for it before Start.
+  var stage = document.getElementById('stage');
+  if (stage) {
+    stage.addEventListener('click', toggle);
+    stage.addEventListener('keydown', function (event) {
+      var isSpace = event.code === 'Space' || event.key === ' ' || event.keyCode === 32;
+      var isEnter = event.key === 'Enter' || event.keyCode === 13;
+      if (!isSpace && !isEnter) return;
+      event.preventDefault();
+      event.stopPropagation();
+      toggle();
+    });
+  }
 
   els.toneToggle.addEventListener('change', function () {
     try { window.localStorage.setItem(TONE_KEY, els.toneToggle.checked ? 'on' : 'off'); } catch (e) { /* ignore */ }

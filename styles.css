@@ -133,18 +133,32 @@ img, svg { max-width: 100%; }
 /* Breathing stage */
 .stage {
   position: relative;
-  /* Fixed size + max-width first, for engines without min(). */
+  /* Sized against the viewport height too, so the whole session —
+     pattern, circle, and Start — fits one phone screen without
+     scrolling. vh first, then svh/dvh upgrades. */
   width: 320px;
   max-width: 78vw;
   height: 320px;
   max-height: 78vw;
-  width: min(320px, 78vw);
-  height: min(320px, 78vw); /* fallback where aspect-ratio is unsupported */
+  width: min(320px, 78vw, 38vh);
+  height: min(320px, 78vw, 38vh);
+  width: min(320px, 78vw, 38svh);
+  height: min(320px, 78vw, 38svh);
+  width: min(320px, 78vw, 38dvh);
+  height: min(320px, 78vw, 38dvh);
   aspect-ratio: 1 / 1;
-  margin: 22px auto 10px;
+  margin: 12px auto 6px;
   /* Flex (not grid): the circle's percentage size must resolve against
      the stage box, which a content-sized grid track does not guarantee. */
   display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  border-radius: 50%;
+}
+.stage:focus { outline: 3px solid var(--accent); outline-offset: 4px; }
+@supports selector(:focus-visible) {
+  .stage:focus:not(:focus-visible) { outline: none; }
 }
 .ring {
   position: absolute;
@@ -172,14 +186,14 @@ img, svg { max-width: 100%; }
 
 .session-meta {
   display: flex; justify-content: center; gap: 26px; flex-wrap: wrap;
-  margin: 14px 0 6px; font-size: 15px;
+  margin: 10px 0 2px; font-size: 15px;
 }
 .session-meta p { margin: 0; }
 .meta-label { color: var(--muted); margin-right: 6px; }
 
 .progress {
   height: 10px; border-radius: 999px; overflow: hidden;
-  background: rgba(255, 255, 255, 0.10); margin: 14px 0 18px;
+  background: rgba(255, 255, 255, 0.10); margin: 8px 0 4px;
 }
 .progress-fill {
   height: 100%; width: 100%;
@@ -216,7 +230,7 @@ img, svg { max-width: 100%; }
 }
 .toggle input { width: 22px; height: 22px; accent-color: var(--accent); cursor: pointer; flex: none; }
 
-.status { text-align: center; color: var(--muted); font-size: 16px; margin: 16px 0 4px; min-height: 22px; }
+.status { text-align: center; color: var(--muted); font-size: 16px; margin: 10px 0 4px; min-height: 22px; }
 .hint { text-align: center; color: var(--muted); font-size: 14px; margin: 0; }
 kbd {
   background: rgba(255,255,255,0.10); border: 1px solid var(--card-border);
@@ -272,19 +286,68 @@ kbd {
 .card p, .card li { line-height: 1.6; }
 .card code { overflow-wrap: anywhere; }
 
-/* Small phones */
+/* Small phones: one-screen session. Everything needed to start —
+   pattern, length, circle, Start — fits without scrolling; stats
+   live below the fold. */
 @media (max-width: 540px) {
-  .card { padding: 18px 14px; }
-  .controls-label { min-width: 100%; }
+  .garden { gap: 12px; padding-top: calc(14px + env(safe-area-inset-top, 0px)); padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
+  .hero { padding: 0 2px; }
+  .eyebrow { margin-bottom: 6px; font-size: 12px; }
+  .hero h1 { font-size: 27px; margin-bottom: 6px; }
+  .lede { font-size: 14.5px; line-height: 1.45; }
+  .card { padding: 16px 14px; }
+  .controls-row { margin-bottom: 10px; gap: 6px; }
+  .controls-label { min-width: 100%; font-size: 12px; }
   .segmented { width: 100%; }
-  .seg { flex: 1 1 auto; padding: 10px 10px; }
-  .session-meta { gap: 8px 16px; }
+  .seg { flex: 1 1 auto; padding: 10px 8px; font-size: 14px; }
+  .stage { margin: 8px auto 4px; }
+  .actions { flex-wrap: nowrap; gap: 8px; }
+  .actions .btn.primary { flex: 1 1 auto; min-width: 0; }
+  .actions .btn { padding: 12px 14px; }
+  .actions .toggle { padding: 6px 2px; font-size: 14px; }
+  .session-meta { gap: 4px 14px; font-size: 13.5px; }
+  .status { font-size: 14.5px; }
+  .hint { display: none; }
   .stats-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .stat { padding: 12px 4px; }
   .stat-number { font-size: 26px; }
-  .actions { flex-direction: column; align-items: stretch; }
-  .actions .btn { width: 100%; }
-  .actions .toggle { justify-content: center; }
+}
+
+/* Short phones: shrink the circle a little more so Start stays
+   on the first screen. */
+@media (max-width: 540px) and (max-height: 720px) {
+  .stage {
+    width: min(260px, 72vw, 32vh);
+    height: min(260px, 72vw, 32vh);
+    width: min(260px, 72vw, 32svh);
+    height: min(260px, 72vw, 32svh);
+    width: min(260px, 72vw, 32dvh);
+    height: min(260px, 72vw, 32dvh);
+  }
+  .hero h1 { font-size: 24px; }
+  .lede { font-size: 13.5px; }
+}
+
+/* Very short phones (older small devices): drop the intro line and
+   tighten everything so Start still fits the first screen. */
+@media (max-width: 540px) and (max-height: 620px) {
+  .lede { display: none; }
+  .hero h1 { font-size: 22px; margin-bottom: 2px; }
+  .eyebrow { margin-bottom: 2px; }
+  .controls-row { margin-bottom: 6px; }
+  .seg { min-height: 40px; padding: 7px 8px; }
+  .stage {
+    width: min(210px, 64vw, 27vh);
+    height: min(210px, 64vw, 27vh);
+    width: min(210px, 64vw, 27svh);
+    height: min(210px, 64vw, 27svh);
+    width: min(210px, 64vw, 27dvh);
+    height: min(210px, 64vw, 27dvh);
+    margin: 4px auto 2px;
+  }
+  .phase { font-size: 19px; }
+  .session-meta { margin: 6px 0 0; }
+  .status { margin-top: 6px; }
 }
 
 /* Landscape phones and other short viewports: shrink the stage so the
