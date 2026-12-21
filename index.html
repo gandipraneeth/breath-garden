@@ -43,6 +43,7 @@
       </div>
 
       <div class="stage" id="stage" role="button" tabindex="0" aria-label="Start or pause the breathing session">
+        <canvas class="sky-canvas" id="sky-canvas" aria-hidden="true"></canvas>
         <svg class="ring" viewBox="0 0 240 240" aria-hidden="true" focusable="false">
           <circle class="ring-track" cx="120" cy="120" r="108"></circle>
           <circle class="ring-progress" id="ring-progress" cx="120" cy="120" r="108"></circle>
@@ -61,6 +62,10 @@
         <label class="toggle">
           <input type="checkbox" id="tone-toggle" checked />
           <span>Soft tones</span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" id="sky-toggle" />
+          <span>Night sky</span>
         </label>
       </div>
 

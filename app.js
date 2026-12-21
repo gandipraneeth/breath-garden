@@ -11,6 +11,7 @@
 
   var STATS_KEY = 'breath-garden-stats-v1';
   var TONE_KEY = 'breath-garden-tones-v1';
+  var SKY_KEY = 'breath-garden-sky-v1';
   var RING_CIRCUMFERENCE = 2 * Math.PI * 108;
 
   var els = {
@@ -26,6 +27,8 @@
     startPause: document.getElementById('start-pause'),
     reset: document.getElementById('reset'),
     toneToggle: document.getElementById('tone-toggle'),
+    skyToggle: document.getElementById('sky-toggle'),
+    skyCanvas: document.getElementById('sky-canvas'),
     status: document.getElementById('status'),
     statSessions: document.getElementById('stat-sessions'),
     statStreak: document.getElementById('stat-streak'),
@@ -167,11 +170,83 @@
       el.textContent = value;
     }
   }
+  var currentScale = 1;
   function setCircleScale(scale) {
+    currentScale = scale;
     var value = 'scale(' + scale.toFixed(3) + ')';
     if (lastRender.circleScale !== value) {
       lastRender.circleScale = value;
       els.circle.style.transform = value;
+    }
+  }
+
+  // ---------- Night sky ----------
+  // Stars brighten with the inhale and fade with the exhale: star
+  // brightness follows the same scale that drives the circle.
+  var sky = { on: false, stars: [], rafId: null, ctx: null, w: 0, h: 0 };
+
+  function buildStars() {
+    var canvas = els.skyCanvas;
+    if (!canvas) return;
+    var rect = canvas.getBoundingClientRect();
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    sky.w = Math.max(1, Math.round(rect.width));
+    sky.h = Math.max(1, Math.round(rect.height));
+    canvas.width = Math.round(sky.w * dpr);
+    canvas.height = Math.round(sky.h * dpr);
+    sky.ctx = canvas.getContext('2d');
+    if (sky.ctx) sky.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    sky.stars = [];
+    var count = Math.round((sky.w * sky.h) / 900);
+    var cx = sky.w / 2, cy = sky.h / 2, maxR = Math.min(cx, cy);
+    for (var i = 0; i < count; i++) {
+      var a = Math.random() * Math.PI * 2;
+      var r = Math.sqrt(Math.random()) * maxR;
+      sky.stars.push({
+        x: cx + Math.cos(a) * r,
+        y: cy + Math.sin(a) * r,
+        rad: 0.6 + Math.random() * 1.5,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.4 + Math.random() * 1.1,
+        hue: Math.random()
+      });
+    }
+  }
+
+  function drawSky(now) {
+    if (!sky.on || !sky.ctx) return;
+    var ctx = sky.ctx;
+    ctx.clearRect(0, 0, sky.w, sky.h);
+    // scale 1 (rest) → dim, 1.38 (full inhale) → bright
+    var breath = Math.max(0, Math.min(1, (currentScale - 1) / 0.38));
+    var base = 0.18 + breath * 0.82;
+    var t = now / 1000;
+    for (var i = 0; i < sky.stars.length; i++) {
+      var s = sky.stars[i];
+      var twinkle = reducedMotionQuery.matches ? 1 : (0.75 + 0.25 * Math.sin(t * s.speed + s.phase));
+      var alpha = Math.max(0.03, Math.min(1, base * twinkle));
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = s.hue < 0.25 ? '#a5f3fc' : (s.hue < 0.6 ? '#e0e7ff' : '#c7d2fe');
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.rad * (0.8 + breath * 0.5), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function skyLoop(now) {
+    if (!sky.on) { sky.rafId = null; return; }
+    drawSky(now || 0);
+    sky.rafId = requestFrame(skyLoop);
+  }
+
+  function setSky(on) {
+    sky.on = on;
+    var stage = document.getElementById('stage');
+    if (stage) stage.classList.toggle('sky-on', on);
+    if (on) {
+      buildStars();
+      if (sky.rafId === null) sky.rafId = requestFrame(skyLoop);
     }
   }
 
@@ -351,6 +426,14 @@
     if (els.toneToggle.checked) playTone('Inhale');
   });
 
+  if (els.skyToggle) {
+    els.skyToggle.addEventListener('change', function () {
+      try { window.localStorage.setItem(SKY_KEY, els.skyToggle.checked ? 'on' : 'off'); } catch (e) { /* ignore */ }
+      setSky(els.skyToggle.checked);
+    });
+  }
+  window.addEventListener('resize', function () { if (sky.on) buildStars(); });
+
   document.addEventListener('keydown', function (event) {
     var isSpace = event.code === 'Space' || event.key === ' ' ||
       event.key === 'Spacebar' || event.keyCode === 32;
@@ -378,6 +461,10 @@
 
   try {
     if (window.localStorage.getItem(TONE_KEY) === 'off') els.toneToggle.checked = false;
+    if (els.skyToggle && window.localStorage.getItem(SKY_KEY) === 'on') {
+      els.skyToggle.checked = true;
+      setSky(true);
+    }
   } catch (e) { /* ignore */ }
 
   renderStats();
