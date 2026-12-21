@@ -8,12 +8,14 @@
 
 :root {
   color-scheme: dark;
-  --ink: #eef2ff;
-  --muted: #a5b4d4;
-  --accent: #22d3ee;
-  --accent-2: #818cf8;
-  --card-border: rgba(129, 140, 248, 0.35);
-  --radius: 20px;
+  --bg: #05070d;
+  --panel: #0b0f1a;
+  --ink: #f4f6fb;
+  --muted: #93a0bd;
+  --accent: #7dd3fc;
+  --accent-2: #7dd3fc;
+  --card-border: #1c2438;
+  --radius: 16px;
 }
 
 * { box-sizing: border-box; }
@@ -33,11 +35,8 @@ body {
   min-height: 100vh;
   min-height: 100svh;
   min-height: 100dvh;
-  background:
-    radial-gradient(900px 500px at 15% -5%, rgba(34, 211, 238, 0.20), transparent 60%),
-    radial-gradient(900px 600px at 90% 110%, rgba(129, 140, 248, 0.25), transparent 60%),
-    linear-gradient(160deg, #070b1f 0%, #131a3e 55%, #0e2a3a 100%);
-  background-color: #070b1f;
+  background: var(--bg);
+  background-color: var(--bg);
   background-attachment: fixed;
   overflow-x: hidden;
   overflow-x: clip;
@@ -70,25 +69,17 @@ img, svg { max-width: 100%; }
 .hero { text-align: center; padding: 10px 6px 0; }
 .eyebrow {
   letter-spacing: 0.22em; text-transform: uppercase; font-size: 13px;
-  color: var(--accent); font-weight: 700; margin: 0 0 10px;
+  color: var(--muted); font-weight: 700; margin: 0 0 10px;
 }
-.hero h1 { font-size: 32px; font-size: clamp(28px, 6vw, 42px); margin: 0 0 10px; line-height: 1.15; }
+.hero h1 { font-size: 32px; font-size: clamp(28px, 6vw, 42px); margin: 0 0 10px; line-height: 1.15; color: #ffffff; letter-spacing: -0.02em; }
 .lede { color: var(--muted); font-size: 16px; line-height: 1.55; margin: 0 auto; max-width: 540px; }
 
 .card {
-  background: #131a3e;
-  background: rgba(19, 26, 62, 0.55);
+  background: var(--panel);
   border: 1px solid var(--card-border);
   border-radius: var(--radius);
   padding: 22px;
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
-}
-/* Without backdrop blur the translucent card can get hard to read over the
-   bright parts of the gradient, so make it nearly opaque instead. */
-@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-  .card { background: rgba(19, 26, 62, 0.94); }
+  box-shadow: none;
 }
 
 .controls-row {
@@ -114,8 +105,8 @@ img, svg { max-width: 100%; }
 }
 .seg:hover { border-color: var(--accent); }
 .seg[aria-pressed="true"] {
-  background: linear-gradient(90deg, var(--accent), var(--accent-2));
-  color: #0b1026; border-color: transparent;
+  background: #ffffff;
+  color: #05070d; border-color: transparent;
 }
 
 /* Keyboard focus: :focus fallback first for engines without :focus-visible,
@@ -182,12 +173,12 @@ img, svg { max-width: 100%; }
   z-index: 0;
 }
 .stage.sky-on {
-  background: radial-gradient(circle at 50% 38%, #16265c 0%, #0a1230 55%, #05081a 100%);
+  background: radial-gradient(circle at 50% 38%, #0d1b33 0%, #070d1d 55%, #04060d 100%);
   border-radius: 50%;
 }
 .stage.sky-on .sky-canvas { opacity: 1; }
 .stage.sky-on .breath-circle {
-  box-shadow: 0 0 80px rgba(165, 243, 252, 0.55), 0 0 160px rgba(99, 102, 241, 0.45);
+  box-shadow: 0 0 60px rgba(125, 211, 252, 0.35);
 }
 .ring-track { fill: none; stroke: rgba(255, 255, 255, 0.10); stroke-width: 7; }
 .ring-progress {
@@ -201,8 +192,9 @@ img, svg { max-width: 100%; }
   flex: none;
   width: 46%; height: 46%;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #a5f3fc 0%, #22d3ee 35%, #6366f1 75%, #312e81 100%);
-  box-shadow: 0 0 60px rgba(34, 211, 238, 0.45), 0 0 140px rgba(99, 102, 241, 0.35);
+  background: radial-gradient(circle at 35% 30%, #bfe9ff 0%, #7dd3fc 45%, #2b6ea8 100%);
+  border: 2px solid rgba(191, 233, 255, 0.65);
+  box-shadow: 0 0 44px rgba(125, 211, 252, 0.30);
   transform: scale(1);
   will-change: transform;
 }
@@ -244,8 +236,8 @@ img, svg { max-width: 100%; }
   -webkit-tap-highlight-color: transparent;
 }
 .btn.primary {
-  background: linear-gradient(90deg, var(--accent), var(--accent-2));
-  color: #0b1026; border-color: transparent; min-width: 150px;
+  background: #ffffff;
+  color: #05070d; border-color: transparent; min-width: 150px;
 }
 .btn:hover { filter: brightness(1.1); }
 
@@ -288,13 +280,8 @@ kbd {
 }
 .stat-number {
   font-size: 34px; font-weight: 800; margin: 0;
-  color: var(--accent); /* readable fallback if gradient text is unsupported */
-}
-@supports ((-webkit-background-clip: text) or (background-clip: text)) {
-  .stat-number {
-    background: linear-gradient(90deg, var(--accent), var(--accent-2));
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-  }
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
 }
 .stat-label { color: var(--muted); font-size: 14px; margin: 6px 0 0; }
 .stats-note { color: var(--muted); font-size: 14px; margin: 14px 0 0; text-align: center; }
