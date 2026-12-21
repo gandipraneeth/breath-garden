@@ -298,8 +298,9 @@ kbd {
   .card { padding: 14px 14px 16px; }
   .controls-row { margin-bottom: 8px; gap: 4px; }
   .controls-label { min-width: 100%; font-size: 12px; }
-  .segmented { width: 100%; }
-  .seg { flex: 1 1 auto; padding: 10px 8px; font-size: 14px; }
+  .segmented { width: 100%; flex-wrap: nowrap; }
+  .seg { flex: 1 1 0; min-width: 0; padding: 10px 4px; font-size: 14px; white-space: nowrap; }
+  .pattern-btn { font-size: clamp(11px, 3.3vw, 14px); }
   .stage { margin: 8px auto 4px; }
   .actions { flex-wrap: nowrap; gap: 8px; }
   .actions .btn.primary { flex: 1 1 auto; min-width: 0; }
