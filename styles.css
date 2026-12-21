@@ -140,12 +140,12 @@ img, svg { max-width: 100%; }
   max-width: 78vw;
   height: 320px;
   max-height: 78vw;
-  width: min(320px, 78vw, 38vh);
-  height: min(320px, 78vw, 38vh);
-  width: min(320px, 78vw, 38svh);
-  height: min(320px, 78vw, 38svh);
-  width: min(320px, 78vw, 38dvh);
-  height: min(320px, 78vw, 38dvh);
+  width: min(320px, 78vw, 35vh);
+  height: min(320px, 78vw, 35vh);
+  width: min(320px, 78vw, 35svh);
+  height: min(320px, 78vw, 35svh);
+  width: min(320px, 78vw, 35dvh);
+  height: min(320px, 78vw, 35dvh);
   aspect-ratio: 1 / 1;
   margin: 12px auto 6px;
   /* Flex (not grid): the circle's percentage size must resolve against
@@ -290,13 +290,13 @@ kbd {
    pattern, length, circle, Start — fits without scrolling; stats
    live below the fold. */
 @media (max-width: 540px) {
-  .garden { gap: 12px; padding-top: calc(14px + env(safe-area-inset-top, 0px)); padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
+  .garden { gap: 10px; padding-top: calc(10px + env(safe-area-inset-top, 0px)); padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
   .hero { padding: 0 2px; }
-  .eyebrow { margin-bottom: 6px; font-size: 12px; }
-  .hero h1 { font-size: 27px; margin-bottom: 6px; }
-  .lede { font-size: 14.5px; line-height: 1.45; }
-  .card { padding: 16px 14px; }
-  .controls-row { margin-bottom: 10px; gap: 6px; }
+  .eyebrow { margin-bottom: 4px; font-size: 12px; }
+  .hero h1 { font-size: 26px; margin-bottom: 4px; }
+  .lede { font-size: 14px; line-height: 1.4; }
+  .card { padding: 14px 14px 16px; }
+  .controls-row { margin-bottom: 8px; gap: 4px; }
   .controls-label { min-width: 100%; font-size: 12px; }
   .segmented { width: 100%; }
   .seg { flex: 1 1 auto; padding: 10px 8px; font-size: 14px; }
