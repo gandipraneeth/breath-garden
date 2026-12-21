@@ -118,18 +118,34 @@
       if (!ctx) return;
 
       var now = ctx.currentTime;
-      var osc = ctx.createOscillator();
+      var freq = TONE_FREQUENCIES[label] || 330;
       var gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.value = TONE_FREQUENCIES[label] || 330;
+      // Louder, with a soft octave harmonic: a bare low sine is easy
+      // to miss on phone speakers. Peak stays gentle, just audible.
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(0.12, now + 0.08);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.9);
-      // connect() chaining returns undefined in older Safari — wire stepwise.
-      osc.connect(gain);
+      gain.gain.exponentialRampToValueAtTime(0.34, now + 0.06);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.1);
       gain.connect(ctx.destination);
+
+      var osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      osc.connect(gain);
       osc.start(now);
-      osc.stop(now + 1);
+      osc.stop(now + 1.2);
+
+      var harmonicGain = ctx.createGain();
+      harmonicGain.gain.setValueAtTime(0.0001, now);
+      harmonicGain.gain.exponentialRampToValueAtTime(0.10, now + 0.06);
+      harmonicGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.7);
+      harmonicGain.connect(ctx.destination);
+
+      var harmonic = ctx.createOscillator();
+      harmonic.type = 'sine';
+      harmonic.frequency.value = freq * 2;
+      harmonic.connect(harmonicGain);
+      harmonic.start(now);
+      harmonic.stop(now + 0.8);
     } catch (e) { /* audio is optional decoration */ }
   }
 
