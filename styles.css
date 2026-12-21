@@ -165,6 +165,7 @@ img, svg { max-width: 100%; }
   top: 0; right: 0; bottom: 0; left: 0; /* fallback where inset is unsupported */
   inset: 0;
   width: 100%; height: 100%; transform: rotate(-90deg);
+  z-index: 1;
 }
 
 /* Night sky: a starfield inside the stage whose stars brighten as
@@ -178,6 +179,7 @@ img, svg { max-width: 100%; }
   opacity: 0;
   transition: opacity 0.6s ease;
   pointer-events: none;
+  z-index: 0;
 }
 .stage.sky-on {
   background: radial-gradient(circle at 50% 38%, #16265c 0%, #0a1230 55%, #05081a 100%);
@@ -194,6 +196,9 @@ img, svg { max-width: 100%; }
   stroke-dasharray: 678.6; stroke-dashoffset: 678.6;
 }
 .breath-circle {
+  position: relative;
+  z-index: 2;
+  flex: none;
   width: 46%; height: 46%;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #a5f3fc 0%, #22d3ee 35%, #6366f1 75%, #312e81 100%);
@@ -201,7 +206,7 @@ img, svg { max-width: 100%; }
   transform: scale(1);
   will-change: transform;
 }
-.stage-text { position: absolute; text-align: center; pointer-events: none; max-width: 84%; }
+.stage-text { position: absolute; z-index: 3; text-align: center; pointer-events: none; max-width: 84%; }
 .phase { font-size: 24px; font-size: clamp(22px, 7vw, 26px); font-weight: 800; margin: 0; text-shadow: 0 2px 18px rgba(0,0,0,0.5); }
 .countdown { font-size: 18px; color: var(--muted); margin: 4px 0 0; font-variant-numeric: tabular-nums; }
 
@@ -226,6 +231,7 @@ img, svg { max-width: 100%; }
 }
 
 .actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.toggles { display: inline-flex; align-items: center; gap: 6px; }
 .btn {
   border: 1px solid var(--card-border);
   background: rgba(255, 255, 255, 0.05);
@@ -233,6 +239,7 @@ img, svg { max-width: 100%; }
   border-radius: 12px; padding: 12px 26px;
   min-height: 48px; min-width: 44px;
   font-size: 16px; font-weight: 700; cursor: pointer;
+  white-space: nowrap;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
@@ -323,10 +330,11 @@ kbd {
   .seg { flex: 1 1 0; min-width: 0; padding: 10px 4px; font-size: 14px; white-space: nowrap; }
   .pattern-btn { font-size: clamp(11px, 3.3vw, 14px); }
   .stage { margin: 8px auto 4px; }
-  .actions { flex-wrap: wrap; gap: 6px 8px; }
-  .actions .btn.primary { flex: 1 1 55%; min-width: 0; }
-  .actions .btn { padding: 12px 14px; }
-  .actions .toggle { padding: 6px 2px; font-size: 13.5px; }
+  .actions { flex-wrap: wrap; gap: 8px; }
+  .actions .btn.primary { flex: 1 1 auto; min-width: 130px; }
+  .actions .btn { padding: 12px 18px; }
+  .toggles { flex: 1 1 100%; justify-content: center; gap: 10px; }
+  .actions .toggle { padding: 6px 4px; font-size: 14px; white-space: nowrap; }
   .session-meta { gap: 4px 14px; font-size: 13.5px; }
   .status { font-size: 14.5px; }
   .hint { display: none; }

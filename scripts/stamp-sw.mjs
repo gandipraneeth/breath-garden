@@ -21,9 +21,25 @@ const files = [
 const hash = createHash('sha256');
 for (const file of files) {
   hash.update(file);
-  hash.update(readFileSync(new URL('../' + file, import.meta.url)));
+  let content = readFileSync(new URL('../' + file, import.meta.url));
+  if (file === 'index.html') {
+    // Normalize asset version stamps so the hash is stable.
+    content = Buffer.from(content.toString('utf8').replace(/\?v=[a-z0-9]+/g, ''), 'utf8');
+  }
+  hash.update(content);
 }
 const version = hash.digest('hex').slice(0, 12);
+
+// Stamp asset URLs in index.html with the same version. The HTML is
+// fetched network-first, so a new HTML can never pair with stale
+// cached CSS/JS — the mismatch that once hid the breathing circle.
+const indexPath = new URL('../index.html', import.meta.url);
+const indexBefore = readFileSync(indexPath, 'utf8');
+const indexAfter = indexBefore
+  .replace(/href="styles\.css(\?v=[a-z0-9]+)?"/, `href="styles.css?v=${version}"`)
+  .replace(/src="core\.js(\?v=[a-z0-9]+)?"/, `src="core.js?v=${version}"`)
+  .replace(/src="app\.js(\?v=[a-z0-9]+)?"/, `src="app.js?v=${version}"`);
+writeFileSync(indexPath, indexAfter);
 
 const swPath = new URL('../sw.js', import.meta.url);
 const before = readFileSync(swPath, 'utf8');

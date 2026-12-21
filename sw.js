@@ -5,14 +5,14 @@
    scripts/stamp-sw.mjs — run it after changing any app file. */
 'use strict';
 
-var CACHE_VERSION = '3c42904cc751';
+var CACHE_VERSION = '7e4f900fe092';
 var CACHE_NAME = 'breath-garden-' + CACHE_VERSION;
 var MAX_CACHE_ENTRIES = 40;
 var APP_SHELL = [
   'index.html',
-  'styles.css',
-  'app.js',
-  'core.js',
+  'styles.css?v=' + CACHE_VERSION,
+  'app.js?v=' + CACHE_VERSION,
+  'core.js?v=' + CACHE_VERSION,
   'manifest.webmanifest',
   'privacy.html',
   'icons/icon-192.png',
@@ -87,10 +87,12 @@ self.addEventListener('fetch', function (event) {
     return;
   }
 
-  // Stale-while-revalidate for static assets: instant from cache,
-  // refreshed in the background for the next visit.
+  // Versioned assets match exactly, so fresh HTML can never pair
+  // with stale CSS/JS. Unversioned requests keep stale-while-
+  // revalidate. Offline falls back to any cached copy.
+  var versioned = url.search.indexOf('v=') !== -1;
   event.respondWith(
-    caches.match(request, { ignoreSearch: true }).then(function (cached) {
+    caches.match(request, { ignoreSearch: !versioned }).then(function (cached) {
       var network = fetch(request).then(function (response) {
         event.waitUntil(putInCache(request, response));
         return response;
@@ -99,7 +101,11 @@ self.addEventListener('fetch', function (event) {
         network.catch(function () { /* offline: cached copy already served */ });
         return cached;
       }
-      return network.catch(function () { return Response.error(); });
+      return network.catch(function () {
+        return caches.match(request, { ignoreSearch: true }).then(function (fallback) {
+          return fallback || Response.error();
+        });
+      });
     })
   );
 });
