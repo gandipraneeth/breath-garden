@@ -13,6 +13,8 @@
 
 </div>
 
+![Breath Garden preview](assets/preview.png)
+
 ---
 
 ## 🌿 What is Breath Garden?
